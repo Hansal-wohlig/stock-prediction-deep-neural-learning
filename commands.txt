@@ -1,0 +1,11 @@
+python stock_prediction_deep_learning.py \
+  -ticker AMZN \
+  -start_date 2017-11-01 \
+  -validation_date 2021-09-01 \
+  -epochs 50 \
+  -batch_size 16 \
+  -time_steps 60
+
+
+
+  python stock_prediction_deep_learning_inference.py

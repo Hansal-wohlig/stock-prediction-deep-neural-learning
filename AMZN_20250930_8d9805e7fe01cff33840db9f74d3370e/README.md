@@ -1,0 +1,5 @@
+![](Amazoncom,%20Inc_price.png)
+![](Amazoncom,%20Inc_hist.png)
+![](Amazoncom,%20Inc_prediction.png)
+![](MSE.png)
+![](loss.png)

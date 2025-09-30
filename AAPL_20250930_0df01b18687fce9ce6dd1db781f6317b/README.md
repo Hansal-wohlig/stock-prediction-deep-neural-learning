@@ -1,0 +1,5 @@
+![](Apple%20Inc_price.png)
+![](Apple%20Inc_hist.png)
+![](Apple%20Inc_prediction.png)
+![](MSE.png)
+![](loss.png)
