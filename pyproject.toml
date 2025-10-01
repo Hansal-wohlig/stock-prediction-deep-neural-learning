@@ -1,7 +1,39 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "stock-prediction-deep-neural-learning"
 version = "0.1.0"
-description = "Add your description here"
+description = "A real-time stock prediction pipeline using Kafka and Deep Learning."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "kafka-python-ng",
+    "yfinance",
+    "pandas",
+    "numpy",
+    "tensorflow",
+    "scikit-learn",
+    "matplotlib"
+]
+
+[tool.setuptools]
+py-modules = [
+    "config",
+    "kafka_consumer",
+    "kafka_producer",
+    "main",
+    "run_realtime",
+    "stock_prediction_class",
+    "stock_prediction_deep_learning",
+    "stock_prediction_deep_learning_inference",
+    "stock_prediction_download_market_data",
+    "stock_prediction_download_market_data_info",
+    "stock_prediction_forecasting",
+    "stock_prediction_lstm",
+    "stock_prediction_numpy",
+    "stock_prediction_plotter",
+    "stock_prediction_readme_generator",
+    "test"
+]

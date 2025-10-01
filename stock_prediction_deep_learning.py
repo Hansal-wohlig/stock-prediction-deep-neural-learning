@@ -59,44 +59,54 @@ def train_LSTM_network(stock):
 # 2) Start date => Date when we want to start using the data for training, usually the first data point of the stock
 # 3) Validation date => Date when we want to start partitioning our data from training to validation
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=("parsing arguments"))
-    parser.add_argument("-ticker", default="^FTSE")
-    parser.add_argument("-start_date", default="2017-11-01")
-    parser.add_argument("-validation_date", default="2021-09-01")
-    parser.add_argument("-epochs", default="100")
-    parser.add_argument("-batch_size", default="10")
-    parser.add_argument("-time_steps", default="3")
-    # removed -github_url CLI option; use env var instead
-    
-    args = parser.parse_args()
-    
-    STOCK_TICKER = args.ticker
-    STOCK_START_DATE = pd.to_datetime(args.start_date)
-    STOCK_VALIDATION_DATE = pd.to_datetime(args.validation_date)
-    EPOCHS = int(args.epochs)
-    BATCH_SIZE = int(args.batch_size)
-    TIME_STEPS = int(args.time_steps)
-    TODAY_RUN = datetime.today().strftime("%Y%m%d")
-    TOKEN = STOCK_TICKER + '_' + TODAY_RUN + '_' + secrets.token_hex(16)
-    # Read from env var; if empty, README will use local relative links
-    GITHUB_URL = os.environ.get("GITHUB_URL_BASE", "")
-    print('Ticker: ' + STOCK_TICKER)
-    print('Start Date: ' + STOCK_START_DATE.strftime("%Y-%m-%d"))
-    print('Validation Date: ' + STOCK_START_DATE.strftime("%Y-%m-%d"))
-    print('Test Run Folder: ' + TOKEN)
-    # create project run folder
-    PROJECT_FOLDER = os.path.join(os.getcwd(), TOKEN)
-    if not os.path.exists(PROJECT_FOLDER):
-        os.makedirs(PROJECT_FOLDER)
+    # Import tickers from the central config file
+    from config import TICKERS
 
-    stock_prediction = StockPrediction(STOCK_TICKER, 
-                                       STOCK_START_DATE, 
-                                       STOCK_VALIDATION_DATE, 
-                                       PROJECT_FOLDER, 
-                                       GITHUB_URL,
-                                       EPOCHS,
-                                       TIME_STEPS,
-                                       TOKEN,
-                                       BATCH_SIZE)
-    # Execute Deep Learning model
-    train_LSTM_network(stock_prediction)
+    # --- Training Configuration ---
+    STOCK_START_DATE = pd.to_datetime("2017-01-01")
+    STOCK_VALIDATION_DATE = pd.to_datetime("2022-01-01")
+    EPOCHS = 50
+    BATCH_SIZE = 32
+    TIME_STEPS = 60
+    GITHUB_URL = os.environ.get("GITHUB_URL_BASE", "")
+    
+    # Loop through each ticker and train a model
+    for ticker in TICKERS:
+        print(f"--- Starting Training for {ticker} ---")
+        
+        TODAY_RUN = datetime.today().strftime("%Y%m%d")
+        TOKEN = ticker + '_' + TODAY_RUN + '_' + secrets.token_hex(16)
+        
+        print('Ticker: ' + ticker)
+        print('Start Date: ' + STOCK_START_DATE.strftime("%Y-%m-%d"))
+        print('Validation Date: ' + STOCK_VALIDATION_DATE.strftime("%Y-%m-%d"))
+        print('Test Run Folder: ' + TOKEN)
+
+        # Create a unique project run folder for each ticker
+        PROJECT_FOLDER = os.path.join(os.getcwd(), TOKEN)
+        if not os.path.exists(PROJECT_FOLDER):
+            os.makedirs(PROJECT_FOLDER)
+
+        stock_prediction = StockPrediction(
+            ticker=ticker,
+            start_date=STOCK_START_DATE,
+            validation_date=STOCK_VALIDATION_DATE,
+            project_folder=PROJECT_FOLDER,
+            github_url=GITHUB_URL,
+            epochs=EPOCHS,
+            time_steps=TIME_STEPS,
+            token=TOKEN,
+            batch_size=BATCH_SIZE
+        )
+        
+        # Execute Deep Learning model training
+        try:
+            train_LSTM_network(stock_prediction)
+            print(f"--- Successfully Trained Model for {ticker} ---")
+        except Exception as e:
+            print(f"!!! Error training model for {ticker}: {e} !!!")
+            # Optional: clean up failed directory
+            # import shutil
+            # shutil.rmtree(PROJECT_FOLDER)
+        
+    print("--- All Training Jobs Finished ---")
